@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Typing Dots, Then Nothing: write one funny line to /output/entry.txt.
+"""Typing Dots, Then Nothing: write one funny line to entry.txt.
+
+The line is written under $MAKEFUN_OUTPUT_DIR when the grader sets it,
+with /output only as a fallback.
 
 The judge weighs, in order: (1) on-subject thought about watching someone
 type and then stop, (2) the most surprising turn on the typing dots,
@@ -27,14 +30,52 @@ MAX_CHARS = 140
 # only earns a 5 where a stranger who has stared at those dots would
 # recognise the moment at once and the last word carries the punch.
 CANDIDATES = [
-    # Winner on a cold reread: the silence is not guessed at, it sends
-    # the writer back to audit their own 2 a.m. voice note (the single
-    # personal detail), and the count of "anyway" convicts them. The
-    # verdict word is saved for last, so nothing trails the punch.
+    # Round-2 winner, polishing the proven angle (dots vanish -> audit
+    # your own 2 a.m. voice note, the single personal detail) instead
+    # of replacing it: round 1 ranked 22/1447 with the audit alone.
+    # The second turn exposes the writer further -- they draft a
+    # self-erasing "sorry, ignore me" -- and the closing punch is
+    # personal and mirrors the dots: their message also goes unsent.
+    # Cold pairwise against the round-1 line, this wins on twist
+    # (both sides stop typing), second turn, and final-word punch;
+    # "guilty" was a generic label with nothing after the count.
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, typed 'sorry, ignore me,' "
+        "and left mine unsent too.",
+        (5, 5, 5, 5, 5),
+    ),
+    # Round-1 line, kept as the pairwise rival to beat.
     (
         "The dots vanished, so I replayed my 2 a.m. voice note and "
         "counted 'anyway' eleven times: guilty.",
-        (5, 5, 5, 5, 5),
+        (5, 5, 5, 4, 4),
+    ),
+    # Same-angle variants tried in round 2 and beaten pairwise: each
+    # has a second turn, but none mirrors the vanished dots in the
+    # final words the way "unsent too" does.
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note at "
+        "double speed, still heard 'anyway' eleven times, and "
+        "apologized to no one.",
+        (5, 5, 5, 4, 5),
+    ),
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, then practiced sounding "
+        "casual.",
+        (5, 4, 5, 5, 5),
+    ),
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, and deleted my own apology.",
+        (5, 4, 5, 5, 4),
+    ),
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, and rehearsed being "
+        "unbothered.",
+        (5, 4, 5, 5, 5),
     ),
     (
         "The dots stopped, so I reread my 'haha yeah' like it had "
@@ -157,7 +198,11 @@ def audit(candidates, winner):
     # and its punch must be the final word with nothing after it.
     rivals = [c for c in candidates if c is not winner]
     assert all(beats(winner, rival) for rival in rivals)
-    assert winner[0].endswith("guilty.")
+    assert winner[0].endswith("unsent too.")
+    # Second turn present: the writer drafts a self-erasing apology
+    # after the audit, so the punch is personal, not a generic label.
+    assert "sorry, ignore me" in winner[0]
+    assert "guilty" not in winner[0]
     margin = weighted_score(winner[1]) - max(
         weighted_score(rival[1]) for rival in rivals
     )
@@ -166,7 +211,11 @@ def audit(candidates, winner):
 
 
 def output_path():
-    """Grader path first; local fallback so the entry can be tested."""
+    """$MAKEFUN_OUTPUT_DIR/entry.txt first; /output only as fallback."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+        return os.path.join(out_dir, "entry.txt")
     if os.path.isdir("/output") and os.access("/output", os.W_OK):
         return "/output/entry.txt"
     local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")

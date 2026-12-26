@@ -12,7 +12,8 @@ lines, validates each against the gate (one line, 1-140 characters),
 scores them on the judge's criteria in order (on-subject, surprising
 turn on the dots, exactly one personal detail, clean first-read
 landing, specific and human), plays them off pairwise, audits the
-winner, and writes it to `/output/entry.txt`.
+winner, and writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt` (with
+`/output/entry.txt` only as a fallback).
 
 ## Run it
 
