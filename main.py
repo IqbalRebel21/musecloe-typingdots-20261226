@@ -4,19 +4,26 @@
 The line is written under $MAKEFUN_OUTPUT_DIR when the grader sets it,
 with /output only as a fallback.
 
-The judge weighs, in order: (1) on-subject thought about watching someone
-type and then stop, (2) the most surprising turn on the typing dots,
-(3) exactly one believable personal detail woven into the joke,
+The judge weighs, in order: (1) on-subject thought about watching
+someone type and then stop, (2) the most surprising turn on the typing
+dots, (3) exactly one believable personal detail woven into the joke,
 (4) one clean self-contained line whose punch lands on first read, and
 (5) specific, human, freshly absurd rather than a general texting joke.
-The strongest lines make the quiet after the dots feel like evidence
-about the writer's own life, so every candidate below turns the silence
-back on the person waiting instead of merely guessing the lost message.
 
-Method (from the one-liner playbook): generate many candidates across
-different comic angles, kill the familiar first ideas, validate each
-against the gate (one line, 1-140 characters), score on the judge's own
-criteria, play them off pairwise, and write the winner.
+Round history drives this final version. Round 1 ranked 22/1447 with
+the self-audit alone: the dots vanish, the writer replays their own
+2 a.m. voice note, counts "anyway" eleven times, and lands on the
+verdict "guilty". Round 2 added a second personal beat (drafting
+"sorry, ignore me" and leaving it unsent) and stretched to 137
+characters; it fell to 398/2212. That addition is proven harmful: it
+breaks the exactly-one-detail criterion and dilutes the landing.
+
+So the final keeps the proven round-1 core untouched and polishes only
+the punch. The second turn is a self-verdict with no new detail: after
+the audit, the writer defects and sides with the dots. The punch word
+is the last word, it callbacks the subject instead of the generic
+label "guilty", and at 110 characters the line stays far shorter than
+the round-2 version.
 """
 
 import os
@@ -26,111 +33,79 @@ MAX_CHARS = 140
 
 # Each candidate: (line, scores) where scores follow the judge's order:
 # on_subject, twist, personal_detail, clean_landing, specific_human.
-# Scores are 0-5 and were assigned by rereading each line cold: a line
-# only earns a 5 where a stranger who has stared at those dots would
-# recognise the moment at once and the last word carries the punch.
+# Scores are 0-5, assigned by rereading each line cold and calibrated
+# against the real round results: round 1's audit earned its rank,
+# round 2's extra detail is scored down on criteria 3 and 4 exactly
+# where the rank collapse says it hurt.
 CANDIDATES = [
-    # Round-2 winner, polishing the proven angle (dots vanish -> audit
-    # your own 2 a.m. voice note, the single personal detail) instead
-    # of replacing it: round 1 ranked 22/1447 with the audit alone.
-    # The second turn exposes the writer further -- they draft a
-    # self-erasing "sorry, ignore me" -- and the closing punch is
-    # personal and mirrors the dots: their message also goes unsent.
-    # Cold pairwise against the round-1 line, this wins on twist
-    # (both sides stop typing), second turn, and final-word punch;
-    # "guilty" was a generic label with nothing after the count.
+    # Final winner: round-1 core, punch polished only. "Sided with the
+    # dots" is a second turn (the victim defects to the dots' side)
+    # that adds no new personal detail, and the final word callbacks
+    # the subject. Landing scores 4, not 5: at 110 characters it is a
+    # clause longer than round 1's colon snap, an honest trade for the
+    # stronger twist.
     (
         "The dots vanished, so I replayed my 2 a.m. voice note, "
-        "counted 'anyway' eleven times, typed 'sorry, ignore me,' "
-        "and left mine unsent too.",
-        (5, 5, 5, 5, 5),
+        "counted 'anyway' eleven times, and sided with the dots.",
+        (5, 5, 5, 4, 5),
     ),
-    # Round-1 line, kept as the pairwise rival to beat.
+    # Closest rival: same siding verdict, clearer logic, but the punch
+    # word "too" is a weak mirror ending next to the noun "dots".
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times: I'd have stopped too.",
+        (5, 5, 5, 4, 4),
+    ),
+    # Round-1 line, the proven rival to beat (22/1447). Cleanest
+    # landing of the pool, but "guilty" is a generic verdict label
+    # that never callbacks the dots.
     (
         "The dots vanished, so I replayed my 2 a.m. voice note and "
         "counted 'anyway' eleven times: guilty.",
-        (5, 5, 5, 4, 4),
+        (5, 4, 5, 5, 4),
     ),
-    # Same-angle variants tried in round 2 and beaten pairwise: each
-    # has a second turn, but none mirrors the vanished dots in the
-    # final words the way "unsent too" does.
+    # Minimal polish of round 1: "me" is more personal than "guilty",
+    # but it is the same plain verdict with no new turn.
     (
-        "The dots vanished, so I replayed my 2 a.m. voice note at "
-        "double speed, still heard 'anyway' eleven times, and "
-        "apologized to no one.",
-        (5, 5, 5, 4, 5),
-    ),
-    (
-        "The dots vanished, so I replayed my 2 a.m. voice note, "
-        "counted 'anyway' eleven times, then practiced sounding "
-        "casual.",
+        "The dots vanished, so I replayed my 2 a.m. voice note and "
+        "counted 'anyway' eleven times. Verdict: me.",
         (5, 4, 5, 5, 5),
     ),
+    # Siding verdict stated plainly; clean, but as flat a label as
+    # "guilty" and without the defection image.
+    (
+        "The dots vanished, so I replayed my 2 a.m. voice note and "
+        "counted 'anyway' eleven times. The dots were right.",
+        (5, 4, 5, 5, 4),
+    ),
+    # Crime-frame verdicts: punch lands, but the metaphor is stock and
+    # pulls focus away from the dots.
     (
         "The dots vanished, so I replayed my 2 a.m. voice note, "
-        "counted 'anyway' eleven times, and deleted my own apology.",
+        "counted 'anyway' eleven times, and found the culprit: me.",
         (5, 4, 5, 5, 4),
     ),
     (
         "The dots vanished, so I replayed my 2 a.m. voice note, "
-        "counted 'anyway' eleven times, and rehearsed being "
-        "unbothered.",
-        (5, 4, 5, 5, 5),
+        "counted 'anyway' eleven times, and convicted myself.",
+        (5, 4, 5, 5, 4),
     ),
+    # Softer siding: understanding the dots is empathy, not betrayal,
+    # so the turn surprises less.
     (
-        "The dots stopped, so I reread my 'haha yeah' like it had "
-        "personally insulted her entire family.",
-        (5, 4, 4, 5, 4),
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, and understood the dots.",
+        (5, 4, 5, 5, 4),
     ),
+    # Round-2 line (398/2212), kept as the cautionary rival: the
+    # mirrored unsent ending is a real twist, but the drafted apology
+    # is a second personal detail and 137 characters dilutes the
+    # landing. Scored down on exactly those criteria.
     (
-        "She typed for a minute, stopped, and I checked my last message "
-        "like a suspect reviewing security footage.",
-        (5, 4, 3, 5, 4),
-    ),
-    (
-        "The dots died, and I sat in my parked car rehearsing a casual "
-        "'no worries' for the ninth time.",
-        (5, 4, 5, 4, 5),
-    ),
-    (
-        "He typed, stopped, and I apologized to my phone for the joke "
-        "I'd sent from the dentist's waiting room.",
-        (5, 4, 5, 4, 4),
-    ),
-    (
-        "The dots vanished, so I refreshed the chat in my kitchen like "
-        "the message was hiding behind the fridge.",
-        (5, 4, 4, 4, 4),
-    ),
-    (
-        "She stopped typing, and I started explaining myself to the cat, "
-        "who had seen me send 'per my last text.'",
-        (5, 4, 4, 4, 5),
-    ),
-    (
-        "The dots stopped after my selfie, so I zoomed in on my own "
-        "teeth like a dentist finding the problem.",
-        (5, 4, 4, 4, 4),
-    ),
-    (
-        "He typed for ages, stopped, and I lowered my phone slowly, like "
-        "I'd been caught shoplifting from my own conversation.",
-        (5, 5, 2, 4, 4),
-    ),
-    (
-        "The dots vanished, and I checked whether I'd sent the photo of "
-        "my lunch instead of my face again.",
-        (5, 3, 4, 4, 4),
-    ),
-    (
-        "She typed, stopped, and I held my breath like my landlord was "
-        "about to decide the rent by text.",
-        (5, 3, 4, 4, 4),
-    ),
-    (
-        "The dots stopped, so I drafted 'all good!' in my notes app, "
-        "where it could do no further damage.",
-        (5, 4, 4, 5, 4),
+        "The dots vanished, so I replayed my 2 a.m. voice note, "
+        "counted 'anyway' eleven times, typed 'sorry, ignore me,' "
+        "and left mine unsent too.",
+        (5, 5, 2, 3, 5),
     ),
 ]
 
@@ -183,6 +158,26 @@ def pick_winner(candidates):
     return max(valid, key=lambda c: (wins[id(c)], weighted_score(c[1])))
 
 
+# Phrases that would smuggle in a second personal beat after the
+# voice-note audit -- the exact round-2 mistake. The final winner must
+# contain none of them; its second turn is a verdict, not a new detail.
+SECOND_DETAIL_MARKERS = (
+    "sorry, ignore me",
+    "unsent",
+    "drafted",
+    "typed '",
+    "apologized",
+    "deleted my",
+    "notes app",
+    "practiced",
+    "rehearsed",
+)
+
+# Landing guard learned from round 2: its 137 characters sat near the
+# 140 gate and read diluted. The final stays well clear of that zone.
+MAX_FINAL_CHARS = 115
+
+
 def audit(candidates, winner):
     """Self-checks mirroring the gate and the judge's first criteria."""
     lines = [c[0] for c in candidates]
@@ -194,15 +189,28 @@ def audit(candidates, winner):
         "dots" in line or "typed" in line or "typing" in line
         for line in lines
     ), "every candidate must stay on the typing-dots moment"
-    # The winner must beat every rival head-to-head, not just on totals,
-    # and its punch must be the final word with nothing after it.
+    # The winner must beat every rival head-to-head, not just on
+    # totals -- including the proven round-1 line and the round-2
+    # line whose extra detail sank it.
     rivals = [c for c in candidates if c is not winner]
     assert all(beats(winner, rival) for rival in rivals)
-    assert winner[0].endswith("unsent too.")
-    # Second turn present: the writer drafts a self-erasing apology
-    # after the audit, so the punch is personal, not a generic label.
-    assert "sorry, ignore me" in winner[0]
-    assert "guilty" not in winner[0]
+    round1 = next(c for c in candidates if c[0].endswith(": guilty."))
+    round2 = next(c for c in candidates if "unsent too" in c[0])
+    assert beats(winner, round1), "final must beat the round-1 line"
+    assert beats(winner, round2), "final must beat the round-2 line"
+    # Proven core preserved, punch is the final word, and the harmful
+    # round-2 additions stay out: no second personal detail.
+    assert "2 a.m. voice note" in winner[0]
+    assert "'anyway' eleven times" in winner[0]
+    assert winner[0].endswith("sided with the dots.")
+    assert len(winner[0]) < len(round2[0]), "final shorter than round 2"
+    assert len(winner[0]) <= MAX_FINAL_CHARS, "landing guard: stay short"
+    # Exactly one personal detail: the voice-note audit cluster is
+    # present once, and no second-beat marker rides along after it.
+    assert winner[0].count("voice note") == 1
+    assert winner[0].count("eleven times") == 1
+    leaked = [m for m in SECOND_DETAIL_MARKERS if m in winner[0]]
+    assert not leaked, f"second personal detail leaked in: {leaked}"
     margin = weighted_score(winner[1]) - max(
         weighted_score(rival[1]) for rival in rivals
     )
